@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>// AndroidManifest.xml me permission add karein
+<uses-permission android:name="android.permission.USE_FINGERPRINT">
+
+// MainActivity.java
+import android.hardware.fingerprint.FingerprintManager;
+import android.os.CancellationSignal;
+import android.widget.Toast;
+
+public class MainActivity extends AppCompatActivity {
+    private FingerprintManager fingerprintManager;
+    private CancellationSignal cancellationSignal;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        
+        if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.M) {
+            fingerprintManager = (FingerprintManager) getSystemService(FINGERPRINT_SERVICE);
+            if (fingerprintManager != null &amp;&amp; fingerprintManager.isHardwareDetected() &amp;&amp; fingerprintManager.hasEnrolledFingerprints()) {
+                authenticateFingerprint();
+            } else {
+                Toast.makeText(this, "Fingerprint not available", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void authenticateFingerprint() {
+        cancellationSignal = new CancellationSignal();
+        fingerprintManager.authenticate(null, cancellationSignal, 0, new FingerprintManager.AuthenticationCallback() {
+            @Override
+            public void onAuthenticationSucceeded(FingerprintManager.AuthenticationResult result) {
+                super.onAuthenticationSucceeded(result);
+                // Yahan attendance record karen
+                recordAttendance();
+            }
+            @Override
+            public void onAuthenticationFailed() {
+                super.onAuthenticationFailed();
+                Toast.makeText(MainActivity.this, "Fingerprint not recognized", Toast.LENGTH_SHORT).show();
+            }
+        }, null);
+    }
+
+    private void recordAttendance() {
+        // Local database me save karen ya server pe bhejen
+        Toast.makeText(this, "Attendance Recorded", Toast.LENGTH_SHORT).show();
+    }
+}</uses-permission><script src="./script.js"></script></body></html>
